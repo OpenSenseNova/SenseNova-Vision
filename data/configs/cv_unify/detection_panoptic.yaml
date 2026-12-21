@@ -1,0 +1,33 @@
+# Copyright 2026 SenseTime Group Inc. and/or its affiliates.
+# SPDX-License-Identifier: Apache-2.0
+# See docs/dataset_availability.md for required media and annotation paths.
+cv_detection_bbox_dense:
+  dataset_names: [GroceryStore_detect]
+  image_transform_args:
+    image_stride: 14
+    max_image_size: 980
+    min_image_size: 378
+    max_pixels: 2_007_040
+  frame_sampler_args:
+    max_num_frames: 12
+    min_num_frames: 8
+  shuffle_lines: true
+  shuffle_seed: 0
+  task_prompt: raw_prompt
+  weight: 1.0
+
+seg_instance_sft:
+  dataset_names: [Cityscapes_panoptic]
+  think_mode: true
+  image_transform_args:
+    image_stride: 16
+    max_image_size: 1024
+    min_image_size: 512
+  vit_image_transform_args:
+    image_stride: 14
+    max_image_size: 980
+    min_image_size: 224
+  shuffle_lines: true
+  shuffle_seed: 0
+  task_prompt: nature_promt
+  weight: 1.0

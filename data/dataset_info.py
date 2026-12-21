@@ -3,44 +3,20 @@
 
 import os
 
-from .edit_dataset_jsonl import EditJSONLIterableDataset
-from .recon3d.recon3d_dataset_jsonl import Recon3DJsonLIterableDataset
-from .seg_dataset_jsonl import SegJSONLIterableDataset
-from .t2i_dataset_jsonl import T2IJSONLIterableDataset
-from .vlm_dataset import SftJSONLIterableDataset
-
-
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 TRAIN_JSONL_ROOT = os.path.join(REPO_ROOT, "jsonl_generate", "train_jsonls")
 DATA_ROOT = os.path.join(REPO_ROOT, "datas")
 CORPUS_ROOT = os.path.join(DATA_ROOT, "SenseNova-Vision-Corpus-50M")
 
-DATASET_REGISTRY = {
-    "seg_instance_sft": SegJSONLIterableDataset,
-    "seg_gcg_sft": SegJSONLIterableDataset,
-    "seg_sft": SegJSONLIterableDataset,
-    "vlm_sft": SftJSONLIterableDataset,
-    "t2i_general": T2IJSONLIterableDataset,
-    "general_edit": EditJSONLIterableDataset,
-    "cv_depth": EditJSONLIterableDataset,
-    "cv_normal": EditJSONLIterableDataset,
-    "cv_detection_bbox": SftJSONLIterableDataset,
-    "cv_detection_point": SftJSONLIterableDataset,
-    "cv_detection_point_dense": SftJSONLIterableDataset,
-    "cv_detection_bbox_dense": SftJSONLIterableDataset,
-    "cv_detection_bbox_referring": SftJSONLIterableDataset,
-    "cv_detection_point_referring": SftJSONLIterableDataset,
-    "cv_detection_ocr_text_box": SftJSONLIterableDataset,
-    "cv_detection_ocr_text_poly": SftJSONLIterableDataset,
-    "cv_detection_ocr_word_box": SftJSONLIterableDataset,
-    "cv_detection_ocr_word_poly": SftJSONLIterableDataset,
-    "cv_detection_visual": SftJSONLIterableDataset,
-    "cv_detection_keypoint": SftJSONLIterableDataset,
-    "cv_detection_layout": SftJSONLIterableDataset,
-    "cv_detection_gui": SftJSONLIterableDataset,
-    "recon3d_jsonl_sft": Recon3DJsonLIterableDataset,
-    "camera_pose_sft": SftJSONLIterableDataset,
-}
+
+def __getattr__(name):
+    # Keep metadata usable without importing torch and the training backends.
+    if name == "DATASET_REGISTRY":
+        from .dataset_registry import DATASET_REGISTRY
+
+        return DATASET_REGISTRY
+    raise AttributeError(name)
+
 
 DATASET_INFO = {
     "seg_instance_sft": {
