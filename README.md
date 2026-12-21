@@ -68,6 +68,8 @@ requires no task-specific prediction heads, decoders, or architectural branches.
 
 ## 🛠️ Quick Start
 
+See the [FAQ](./docs/FAQ.md) for help with inference, deployment and training.
+
 This repository provides one entrypoint for examples, single-image inference,
 interactive inference, and benchmark inference. For the full runtime guide, see
 [`docs/INFERENCE.md`](./docs/INFERENCE.md). For benchmark evaluation guide, see

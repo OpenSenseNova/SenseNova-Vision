@@ -62,6 +62,8 @@ SenseNova-Vision 从现成的预训练 UMM 出发，主要基于该语料进行�
 
 ## 🛠️ 快速开始
 
+遇到推理、部署或训练问题时，请先查看[常见问题](./docs/FAQ.md)。
+
 本仓库为示例运行、单图推理、交互式推理和基准评测提供统一入口。
 完整运行说明请参考 [`docs/INFERENCE.md`](./docs/INFERENCE.md)。
 基准评测复现请参考 [`docs/EVAL.md`](./docs/EVAL.md)。

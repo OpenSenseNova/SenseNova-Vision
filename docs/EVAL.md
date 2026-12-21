@@ -176,3 +176,18 @@ LOCAL_INFER_DRY_RUN=1 bash scripts/run_sensenova_vision.sh benchmark detection a
 
 The dry-run command expands the benchmark jobs and validates the selected data
 and JSONL paths without starting model inference.
+
+## Comparing results
+
+Keep the checkpoint, split, prompt, preprocessing, seed, parser and evaluator
+fixed when comparing two runs. Report any intentional differences. Check for
+missing IDs and duplicates across shards before scoring. Report the expected,
+generated and successfully parsed counts, including how the evaluator handled
+invalid predictions. Keep the raw outputs alongside the metrics.
+
+| Task | What to report |
+| --- | --- |
+| Box detection | The [COCO/LVIS evaluator](../tools/evaluation/detect/evaluation/metrics/coco_lvis_metric.py) computes F1 from mean precision and recall. Label the result F1@mIoU or F1@0.50 as appropriate. COCO AP summarizes a precision–recall curve and has a different interpretation. |
+| Pointing | State the click success criterion, such as a point inside the target box. A successful click does not establish box overlap. |
+| Reasoning segmentation | Keep `reason_val` and `reason_test` separate. Specify whether IoU is computed over accumulated pixels or averaged over examples. |
+| Depth | The [depth script](../tools/evaluation/Marigold_normal_depth/eval_depth.sh) uses least-squares disparity alignment. Compare aligned relative-depth results separately from unaligned metric-depth estimates. Record the valid depth range and crop. |

@@ -2,6 +2,12 @@
 
 This document describes the public runtime entrypoints.
 
+For repeated text, hardware compatibility and serving questions, see the [FAQ](FAQ.md).
+
+For Chinese, Japanese or Korean labels, set `SENSENOVA_CJK_FONT` to a readable
+TTF, OTF or TTC file with the required glyphs. The visualizer also tries common
+system fonts. OCR polygon overlays trace the outline so the text stays visible.
+
 ## Environment
 
 Prepare and activate the Python environment before launching inference:
