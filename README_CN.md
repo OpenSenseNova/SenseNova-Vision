@@ -28,6 +28,7 @@
 
 ## 📣 最新动态
 
+- `[2026.12.17]` 🎉 **Vision as Unified Multimodal Generation** 已被 **ICLR 2027** 录用！
 - `[2026.07.22]` 完善了[训练数据准备全流程](./docs/train_data_prepare.md)。
 - `[2026.07.17]` 发布适配开源数据的[训练流程](./docs/TRAIN.md)。
 - `[2026.07.17]` 新增多视角重建和相机位姿估计的[基准测试与评测支持](./docs/EVAL.md)。
@@ -119,6 +120,10 @@ bash scripts/run_sensenova_vision.sh benchmark all \
 ```bash
 python tools/data_prepare/check_training_data.py --config data/configs/cv_unify/detection_panoptic.yaml
 ```
+
+## 社区集成
+
+[LibreYOLO](https://www.libreyolo.com/docs/models/sensenova-vision) 提供第三方接口，支持检测、分割、全景分割、姿态估计、点定位、深度估计和 OCR。
 
 ## 🏆 评测结果
 

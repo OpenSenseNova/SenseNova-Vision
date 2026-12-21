@@ -26,6 +26,7 @@
 
 ## 📣 Updated News
 
+- `[2026.12.17]` 🎉 Our paper **Vision as Unified Multimodal Generation** has been accepted to **ICLR 2027**!
 - `[2026.07.22]` Enhancement of the end-to-end [training data preparation workflow](./docs/train_data_prepare.md).
 - `[2026.07.17]` Release of the [training pipeline](./docs/TRAIN.md) adapted for open-source datasets.
 - `[2026.07.17]` Addition of [benchmark and evaluation support](./docs/EVAL.md) for multi-view reconstruction and camera pose estimation.
@@ -130,6 +131,12 @@ setup requires at least two nodes with eight 80 GB GPUs each.
 ```bash
 python tools/data_prepare/check_training_data.py --config data/configs/cv_unify/detection_panoptic.yaml
 ```
+
+## Community Integrations
+
+[LibreYOLO](https://www.libreyolo.com/docs/models/sensenova-vision) provides a
+third-party interface for detection, segmentation, panoptic segmentation,
+pose estimation, pointing, depth estimation and OCR.
 
 ## 🏆 Benchmark Results
 
