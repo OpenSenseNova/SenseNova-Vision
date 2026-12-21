@@ -9,6 +9,11 @@ This document describes the repository layout expected by
 Run all commands from the repository root. Review and follow the license,
 terms of use, and citation requirements of every original dataset.
 
+Start with the [dataset availability guide](dataset_availability.md) to select
+entries for your configuration. After preparing each source, run the
+[training data check](dataset_availability.md#check-local-data) against that
+configuration before launching distributed workers.
+
 ## Expected Roots
 
 The training configuration uses the following repository-local roots:

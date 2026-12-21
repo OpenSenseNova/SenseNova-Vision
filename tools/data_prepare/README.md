@@ -5,6 +5,7 @@ commands from the repository root unless a task guide says otherwise.
 
 ```text
 tools/data_prepare/
+├── check_training_data.py
 ├── general_understanding/
 │   ├── download_ocr_vqa.py
 │   └── prepare_llava_v1_5.py
@@ -31,6 +32,8 @@ tools/data_prepare/
     ├── converters/
     └── configs/
 ```
+
+See [check local data](../../docs/dataset_availability.md#check-local-data) for the CPU checker and report format.
 
 Each task owns its complete preparation flow. A flow may contain up to three
 stages:

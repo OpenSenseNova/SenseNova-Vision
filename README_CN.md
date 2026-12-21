@@ -110,13 +110,12 @@ bash scripts/run_sensenova_vision.sh benchmark all \
   --tasks_per_gpu 2
 ```
 
-训练 SenseNova-Vision 时，请先按照
-[`docs/train_data_prepare.md`](./docs/train_data_prepare.md) 准备训练数据，再按照
-[`docs/TRAIN.md`](./docs/TRAIN.md) 启动训练。训练至少需要 2 台机器，每台配备
-8 张 80GB GPU；推荐使用 32 台及以上同规格机器。
+训练前，请先[选择数据集](./docs/dataset_availability.md)，按[数据准备指南](./docs/train_data_prepare.md)准备所选任务的标注和媒体文件。
+完整训练配置中有些路径需要自行填写。下面的命令用检测和全景分割示例配置检查本地数据，无需 GPU。
+参考训练配置至少需要两台各配备 8 张 80GB GPU 的机器。自定义数据和多机训练步骤见[训练指南](./docs/TRAIN.md)。
 
 ```bash
-bash scripts/train_cv_unify.sh data/configs/cv_unify/cv_unify_baseline_v9.yaml
+python tools/data_prepare/check_training_data.py --config data/configs/cv_unify/detection_panoptic.yaml
 ```
 
 ## 🏆 评测结果

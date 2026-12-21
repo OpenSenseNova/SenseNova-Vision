@@ -118,14 +118,15 @@ bash scripts/run_sensenova_vision.sh benchmark all \
   --tasks_per_gpu 2
 ```
 
-To train SenseNova-Vision, first prepare the training data by following
-[`docs/train_data_prepare.md`](./docs/train_data_prepare.md), then launch
-training as described in [`docs/TRAIN.md`](./docs/TRAIN.md). Training requires
-at least 2 machines with 8 x 80GB GPUs each; 32 or more such machines are
-recommended.
+For training, [choose datasets](./docs/dataset_availability.md) and
+[prepare their annotations and media](./docs/train_data_prepare.md).
+The full training recipe includes paths you must supply. Check the detection
+and panoptic segmentation example on CPU. See the [training guide](./docs/TRAIN.md)
+for custom data and distributed launch instructions. The reference training
+setup requires at least two nodes with eight 80 GB GPUs each.
 
 ```bash
-bash scripts/train_cv_unify.sh data/configs/cv_unify/cv_unify_baseline_v9.yaml
+python tools/data_prepare/check_training_data.py --config data/configs/cv_unify/detection_panoptic.yaml
 ```
 
 ## 🏆 Benchmark Results
