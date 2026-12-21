@@ -7,6 +7,7 @@ structures. Coordinates may arrive either normalized to `[0, 1]` or already in
 pixel space; normalization helpers convert both forms to clipped pixel values.
 """
 
+import math
 import re
 from collections import defaultdict
 from pathlib import Path
@@ -782,30 +783,47 @@ def normalize_keypoints(keypoints, width: int, height: int):
     return out
 
 
-def parse_detection_text(text: str) -> dict:
-    """Parse generic detection text containing `<bbox>` and `<point>` tags.
+# OCR labels can themselves contain HTML. Only a closing tag followed by
+# geometry ends the label. One label may introduce several regions.
+_REGION_LABEL = re.compile(
+    r"<p>(.*?)</p>(?=[^<]*<(?:bbox|point|polygon)>)", re.DOTALL | re.IGNORECASE
+)
+_REGION = re.compile(r"<(bbox|point|polygon)>\s*\[([^\]]*)\]\s*</\1>", re.IGNORECASE)
 
-    This parser is intentionally loose and is used by visualization/fallback
-    paths. It keeps the label text as written in `<p>...</p>` and returns raw
-    coordinate lists; `_detection_primitives_from_value()` later normalizes them
-    according to the image size.
-    """
+
+def iter_detection_regions(text: str, *, strict: bool = False):
+    """Yield label, geometry type and raw coordinates in output order."""
+    labels = list(_REGION_LABEL.finditer(text))
+    for idx, label in enumerate(labels):
+        end = labels[idx + 1].start() if idx + 1 < len(labels) else len(text)
+        # A model may emit a label without coordinates before a valid one.
+        name = label[1]
+        if 0 <= name.find("</p>") < name.find("<p>"):
+            name = re.split(r"</p>\s*,?\s*<p>", name, maxsplit=1)[-1]
+        cursor = label.end()
+        for region in _REGION.finditer(text, cursor, end):
+            if strict and "<" in text[cursor : region.start()]:
+                raise ValueError("unparsed geometry before region")
+            yield name, region[1].lower(), parse_coord_list(region[2])
+            cursor = region.end()
+        if strict and "<" in text[cursor:end]:
+            raise ValueError("unparsed geometry after region")
+
+
+def valid_region_shape(kind, coords):
+    if not all(math.isfinite(value) for value in coords):
+        return False
+    if kind == "polygon":
+        return len(coords) >= 6 and len(coords) % 2 == 0
+    return len(coords) == {"bbox": 4, "point": 2}[kind]
+
+
+def parse_detection_text(text: str) -> dict:
+    """Group drawable boxes, points and polygons by their text label."""
     results = defaultdict(list)
-    bbox_pattern = re.compile(r"<bbox>\s*\[([^\]]+)\]\s*</bbox>", re.IGNORECASE)
-    point_pattern = re.compile(r"<point>\s*\[([^\]]+)\]\s*</point>", re.IGNORECASE)
-    for part in str(text or "").split("<p>")[1:]:
-        if "</p>" not in part:
-            continue
-        label, rest = part.split("</p>", 1)
-        label = " ".join(label.split())
-        for match in bbox_pattern.finditer(rest):
-            coords = parse_coord_list(match.group(1))
-            if len(coords) == 4:
-                results[label].append(coords)
-        for match in point_pattern.finditer(rest):
-            coords = parse_coord_list(match.group(1))
-            if len(coords) == 2:
-                results[label].append(coords)
+    for label, kind, coords in iter_detection_regions(str(text or "")):
+        if valid_region_shape(kind, coords):
+            results[" ".join(label.split())].append(coords)
     return dict(results)
 
 
@@ -1192,7 +1210,7 @@ def parse_detection_output(
     This function accepts either raw model text or already-structured prediction
     objects and returns a flat list of primitives suitable for overlay drawing.
     It first tries the keypoint parser when the context or text indicates
-    keypoints, then falls back to generic bbox/point parsing and finally to
+    keypoints, then falls back to generic bbox/point/polygon parsing and finally to
     recursive structured-value normalization.
     """
     if isinstance(output, str):

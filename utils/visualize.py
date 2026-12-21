@@ -50,8 +50,24 @@ def ensure_config(config: Optional[VisualizationConfig] = None, **kwargs):
     return config
 
 
-def load_font(size: int = 14, bold: bool = False):
+def _contains_cjk(text: Any) -> bool:
+    return any(
+        "\u3040" <= char <= "\u30ff"
+        or "\u3400" <= char <= "\u9fff"
+        or "\uac00" <= char <= "\ud7af"
+        for char in str(text or "")
+    )
+
+
+def load_font(size: int = 14, bold: bool = False, text: Any = None):
     size = max(8, int(size))
+    cjk_candidates = [
+        os.environ.get("SENSENOVA_CJK_FONT", ""),
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/arphic/uming.ttc",
+        "/System/Library/Fonts/PingFang.ttc",
+        "C:/Windows/Fonts/msyh.ttc",
+    ]
     regular_candidates = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
@@ -62,10 +78,18 @@ def load_font(size: int = 14, bold: bool = False):
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
     ]
-    candidates = bold_candidates + regular_candidates if bold else regular_candidates
+    candidates = []
+    if _contains_cjk(text):
+        candidates.extend(cjk_candidates)
+    if bold:
+        candidates.extend(bold_candidates)
+    candidates.extend(regular_candidates)
     for path in candidates:
-        if os.path.exists(path):
-            return ImageFont.truetype(path, size=size)
+        if path and os.path.isfile(path):
+            try:
+                return ImageFont.truetype(path, size=size)
+            except OSError:
+                continue
     return ImageFont.load_default(size=size)
 
 
@@ -801,7 +825,8 @@ def draw_polygon(draw, polygon, color, width: int):
     points = [(int(round(x)), int(round(y))) for x, y in polygon]
     if len(points) < 3:
         return
-    draw.polygon(points, fill=tuple(color) + (45,))
+    # Detection/OCR polygon overlays follow the reference showcase scripts:
+    # draw the contour only so text regions remain readable underneath.
     draw.line(
         points + [points[0]],
         fill=tuple(color) + (245,),
@@ -929,7 +954,11 @@ def overlay_primitives(
 
     out = out.convert("RGBA")
     draw = ImageDraw.Draw(out, "RGBA")
-    font = load_font(detection_font_size(out.width, out.height, config), bold=True)
+    font = load_font(
+        detection_font_size(out.width, out.height, config),
+        bold=True,
+        text=" ".join(str(p.get("label", "")) for p in draw_primitives),
+    )
     line_width = (
         config.draw_width
         if config.draw_width and config.draw_width > 0
